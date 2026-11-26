@@ -1,0 +1,58 @@
+CREATE DATABASE IF NOT EXISTS adise26_185250 CHARACTER SET utf8 COLLATE utf8_bin;
+USE adise26_185250;
+
+CREATE TABLE IF NOT EXISTS players (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(32) NOT NULL UNIQUE,
+  token CHAR(64) NOT NULL UNIQUE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
+
+CREATE TABLE IF NOT EXISTS games (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  status ENUM('waiting','active','finished') NOT NULL DEFAULT 'waiting',
+  blue_player_id INT NULL,
+  red_player_id INT NULL,
+  current_turn ENUM('blue','red') NOT NULL DEFAULT 'blue',
+  side_card VARCHAR(32) NOT NULL,
+  winner_color ENUM('blue','red') NULL,
+  win_reason VARCHAR(32) NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (blue_player_id) REFERENCES players(id),
+  FOREIGN KEY (red_player_id) REFERENCES players(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
+
+CREATE TABLE IF NOT EXISTS game_hands (
+  game_id INT NOT NULL,
+  color ENUM('blue','red') NOT NULL,
+  card_name VARCHAR(32) NOT NULL,
+  PRIMARY KEY (game_id, card_name),
+  FOREIGN KEY (game_id) REFERENCES games(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
+
+CREATE TABLE IF NOT EXISTS pieces (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  game_id INT NOT NULL,
+  color ENUM('blue','red') NOT NULL,
+  kind ENUM('master','student') NOT NULL,
+  x TINYINT NOT NULL,
+  y TINYINT NOT NULL,
+  captured TINYINT NOT NULL DEFAULT 0,
+  FOREIGN KEY (game_id) REFERENCES games(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
+
+CREATE TABLE IF NOT EXISTS moves (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  game_id INT NOT NULL,
+  player_id INT NOT NULL,
+  card_name VARCHAR(32) NOT NULL,
+  from_x TINYINT NOT NULL,
+  from_y TINYINT NOT NULL,
+  to_x TINYINT NOT NULL,
+  to_y TINYINT NOT NULL,
+  captured_piece_id INT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (game_id) REFERENCES games(id),
+  FOREIGN KEY (player_id) REFERENCES players(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
